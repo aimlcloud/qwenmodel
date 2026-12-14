@@ -1,0 +1,40 @@
+services:
+  qwen-inference:
+    container_name: qwen3.8-27b-nvfp4
+    image: qwen3.8-27b-nvfp4:latest
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "8000:8000"
+
+    devices:
+      - "nvidia.com/gpu=all"
+
+    shm_size: "8gb"
+
+    network_mode: bridge
+
+    environment:
+      MODEL_PATH: /models/qwen3.8-27b-nvfp4/weights
+      HF_HOME: /models/cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      PYTHONUNBUFFERED: "1"
+
+    volumes:
+      - /opt/ai-platform/models/qwen-27b/weights:/models/qwen3.8-27b-nvfp4/weights:ro
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 300s
